@@ -79,13 +79,14 @@ void linha(float x, float y) {
 
 // ========== SEU DESENHO COMEÇA AQUI ==========
 void desenho() {
-  comeco(60, 10);   // ponto de partida
-  linha(110, 10);   // reta para a direita
-  linha(110, 40);   // reta para cima
-  linha(60, 40);    // reta para a esquerda
-  linha(60, 10);    // reta para baixo: fechou o quadrado!
+  comeco(60, 5);    // ponto de partida
+  linha(100, 5);    // reta para a direita
+  linha(100, 45);   // reta para cima
+  linha(60, 45);    // reta para a esquerda
+  linha(60, 5);     // reta para baixo: fechou o quadrado!
 
   // Desafio: zigue-zague com for (tire as // para testar)
+  // comeco(60, 10);
   // for (int i = 0; i < 5; i++) {
   //   linha(60 + i * 20, 40);
   //   linha(70 + i * 20, 10);
