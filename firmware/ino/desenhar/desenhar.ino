@@ -8,8 +8,7 @@
 //   linha(x, y);    desenha uma reta do ponto onde a caneta está até (x, y)
 //
 // O braço não levanta a caneta: faça um desenho de um traço só.
-// Antes de mexer, a placa confere o desenho inteiro. Se algum ponto estiver fora da folha, o braço NÃO se mexe,
-// a luz L da placa fica piscando e o Monitor Serial (57600) diz qual ponto está errado.
+// Ponto fora da folha? O braço leva ele até a borda mais perto e o Monitor Serial (57600) reclama.
 
 #include <Servo.h>
 
@@ -64,16 +63,16 @@ bool dentro(float x, float y) {
   return x >= 0 && x <= FOLHA_L && y >= 0 && y <= FOLHA_A && angulos(x, y, s1, s2);
 }
 
-bool conferindo = false;   // true = só confere os pontos, sem mexer o braço
-
-// O "assert": ponto fora da folha para tudo. Nada mexe, a luz L pisca para sempre (aperte RESET depois de corrigir).
-void confere(float x, float y) {
-  if (dentro(x, y)) return;
-  Serial.print("ERRO: ponto fora da folha: ");
-  Serial.print(x); Serial.print(", "); Serial.println(y);
-  Serial.println("Use x de 0 a 175 e y de 0 a 48. Corrija e carregue de novo.");
-  pinMode(LED_BUILTIN, OUTPUT);
-  while (true) { digitalWrite(LED_BUILTIN, HIGH); delay(200); digitalWrite(LED_BUILTIN, LOW); delay(200); }
+// Ponto fora da folha: reclama no Serial e prende na borda mais perto (ex.: 40, 60 vira 40, 48).
+void prendeNaBorda(float &x, float &y) {
+  float px = constrain(x, 0, FOLHA_L), py = constrain(y, 0, FOLHA_A);
+  if (px == x && py == y) return;
+  Serial.print("Opa! Ponto fora da folha: ");
+  Serial.print(x); Serial.print(", "); Serial.print(y);
+  Serial.print(" -> fui ate a borda: ");
+  Serial.print(px); Serial.print(", "); Serial.println(py);
+  Serial.println("A folha vai de x 0 a 175 e y 0 a 48.");
+  x = px; y = py;
 }
 
 // Manda o braço para (x, y) de uma vez.
@@ -95,15 +94,13 @@ bool vaiPara(float x, float y) {
 }
 
 void comeco(float x, float y) {
-  confere(x, y);
-  if (conferindo) { atualX = x; atualY = y; return; }
+  prendeNaBorda(x, y);
   vaiPara(x, y);
   delay(1000);
 }
 
 void linha(float x, float y) {
-  confere(x, y);
-  if (conferindo) { atualX = x; atualY = y; return; }
+  prendeNaBorda(x, y);
   float dx = x - atualX, dy = y - atualY;
   int passos = max(1, (int)(sqrt(dx * dx + dy * dy) / PASSO_MM));
   float x0 = atualX, y0 = atualY;
@@ -133,10 +130,6 @@ void desenho() {
 
 void setup() {
   Serial.begin(57600);
-  conferindo = true;   // 1ª vez: só confere todos os pontos (a folha é um retângulo: pontas dentro = reta dentro)
-  desenho();
-  conferindo = false;  // 2ª vez: desenha de verdade
-  Serial.println("Desenho conferido, desenhando...");
   desenho();
 }
 
